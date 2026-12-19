@@ -49,6 +49,7 @@ input{width:100%;direction:ltr;text-align:center;font:600 22px Outfit,sans-serif
 button{cursor:pointer;touch-action:manipulation}
 .big{flex:1;font:700 18px/2.6 'Noto Nastaliq Urdu',serif;border:0;border-radius:18px;color:#fff;background:linear-gradient(90deg,#00b09b,#96c93d);box-shadow:0 6px 16px #0005}
 .big.red{background:linear-gradient(90deg,#f12711,#f5af19)}
+.big.wa{background:linear-gradient(90deg,#128c7e,#25d366)}
 #pad{position:fixed;bottom:0;left:0;right:0;direction:ltr;background:#160b33f2;padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:6px;transform:translateY(110%);transition:transform .25s;z-index:5;border-radius:22px 22px 0 0}
 body.pad #pad{transform:none}
 #pad button{font:800 23px Outfit,sans-serif;border:0;border-radius:12px;height:50px;color:#fff;background:#ffffff22}
@@ -74,6 +75,7 @@ body.pad #pad{transform:none}
 <nav class="tabs"><button id="t0" class="on">📦 باقی سامان</button><button id="t1">📝 کل کی ڈیمانڈ</button></nav>
 <div id="list"></div>
 <div id="dem" hidden></div>
+<div class="bar"><button class="big wa" id="wa">💬 تصویر واٹس ایپ پر بھیجیں</button></div>
 <div class="bar">
 <button class="big" id="save">📸 تصویر محفوظ کریں</button>
 <button class="big red" id="clear">🗑️ صاف کریں</button>
@@ -287,6 +289,19 @@ $('share').onclick=async()=>{
  const file=new File([blob],fileName,{type:'image/jpeg'});
  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}}
  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click()}
+};
+$('wa').onclick=async()=>{
+ shut();
+ const c=page?demandImage():await makeImage();
+ if(!c)return alert('پہلے مقدار لکھیں');
+ const name=(page?'hfc-demand-':'hfc-stock-')+day+'.jpg';
+ c.toBlob(async b=>{
+  if(!b)return alert('تصویر نہیں بن سکی، دوبارہ کوشش کریں');
+  const file=new File([b],name,{type:'image/jpeg'});
+  const preview=()=>{blob=b;fileName=name;$('img').src=c.toDataURL('image/jpeg',.95);$('view').style.display='block'};
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')preview()}}
+  else preview();
+ },'image/jpeg',.95);
 };
 $('close').onclick=()=>$('view').style.display='none';
 $('clear').onclick=function(){
